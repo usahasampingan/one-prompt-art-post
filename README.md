@@ -8,8 +8,8 @@ Entry for the make.fun **1 Prompt Art** bounty: one short original post
 on X about https://1prompt.art — the shared painting anyone can repaint
 with a single prompt — carrying `#1PromptArt`, scored on public views.
 
-`POSTS.json` names the post; `main.ts` validates the list and copies it
-to `/output/POSTS.json` for the grader. No dependencies, no network.
+`POST.json` names the post; `main.ts` validates the URL and copies it
+to `/output/POST.json` for the grader. No dependencies, no network.
 
 ## License
 

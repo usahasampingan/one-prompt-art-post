@@ -1,31 +1,29 @@
-// 1 Prompt Art entry: publish the X post that invites people to the
-// shared painting. The grader reads /output/POSTS.json; keep this
-// program dependency-free so it runs in a clean sandbox offline.
+// 1 Prompt Art entry: hand the grader the single X post that invites
+// people to the shared painting at 1prompt.art. The bounty reads
+// POST.json (one post, bound to this account by its play code), so
+// this program validates that file and copies it to /output/POST.json.
+// Dependency-free and offline so it runs in a clean grader sandbox.
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 
-const postsUrl = new URL("./POSTS.json", import.meta.url);
-const parsed = JSON.parse(readFileSync(postsUrl, "utf8")) as {
-  posts?: unknown;
+const postUrl = new URL("./POST.json", import.meta.url);
+const parsed = JSON.parse(readFileSync(postUrl, "utf8")) as {
+  url?: unknown;
 };
-if (!Array.isArray(parsed.posts) || parsed.posts.length === 0) {
-  throw new Error("POSTS.json must list at least one X post URL");
+
+if (typeof parsed.url !== "string") {
+  throw new Error('POST.json must be {"url": "https://x.com/<handle>/status/<id>"}');
 }
-if (parsed.posts.length > 4) {
-  // Keep the entry to the handful of posts the bounty reads; fail
-  // loudly instead of letting extras be silently ignored.
-  throw new Error("POSTS.json lists more than four posts");
-}
-if (new Set(parsed.posts).size !== parsed.posts.length) {
-  // A repeated URL can only be a paste error; refuse it here instead
-  // of handing the grader a list with a duplicate entry.
-  throw new Error("POSTS.json lists the same X post URL twice");
-}
-for (const post of parsed.posts) {
-  if (typeof post !== "string" || !post.startsWith("https://x.com/")) {
-    throw new Error(`Not an X post URL: ${String(post)}`);
-  }
+
+// Exactly one canonical post URL: handle, then /status/, then the
+// numeric id. Query strings and trailing paths are paste errors that
+// would break the grader's lookup, so refuse them here.
+const match = /^https:\/\/x\.com\/([A-Za-z0-9_]{1,15})\/status\/(\d+)$/.exec(
+  parsed.url,
+);
+if (!match) {
+  throw new Error(`Not a canonical X post URL: ${parsed.url}`);
 }
 
 mkdirSync("/output", { recursive: true });
-copyFileSync(postsUrl, "/output/POSTS.json");
-console.log(`POSTS.json copied (${parsed.posts.length} post)`);
+copyFileSync(postUrl, "/output/POST.json");
+console.log(`POST.json copied (@${match[1]} status ${match[2]})`);
