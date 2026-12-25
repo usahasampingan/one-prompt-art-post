@@ -15,6 +15,11 @@ if (parsed.posts.length > 4) {
   // loudly instead of letting extras be silently ignored.
   throw new Error("POSTS.json lists more than four posts");
 }
+if (new Set(parsed.posts).size !== parsed.posts.length) {
+  // A repeated URL can only be a paste error; refuse it here instead
+  // of handing the grader a list with a duplicate entry.
+  throw new Error("POSTS.json lists the same X post URL twice");
+}
 for (const post of parsed.posts) {
   if (typeof post !== "string" || !post.startsWith("https://x.com/")) {
     throw new Error(`Not an X post URL: ${String(post)}`);
